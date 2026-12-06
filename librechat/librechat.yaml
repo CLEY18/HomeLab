@@ -16,9 +16,9 @@ endpoints:
       modelDisplayLabel: "Local LLM"
 webSearch:
   searchProvider: searxng
-  searxngInstanceUrl: "http://searxng:8080"
+  searxngInstanceUrl: "${SEARXNG_INSTANCE_URL}"
   scraperProvider: firecrawl
-  firecrawlApiUrl: "http://firecrawl:3002"
+  firecrawlApiUrl: "${FIRECRAWL_API_URL}"
   # Jina/Cohere rerankers need API keys - skip reranking entirely
   rerankerType: none
   # self-hosted providers are private destinations: the SSRF guard blocks
