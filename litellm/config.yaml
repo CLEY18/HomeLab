@@ -1,6 +1,6 @@
 litellm_settings:
   drop_params: true
-  num_retries: 2
-  request_timeout: 1800
+  num_retries: 10
+  request_timeout: 3000000
 general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
