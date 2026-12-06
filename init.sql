@@ -7,6 +7,7 @@ CREATE DATABASE jupyter;
 CREATE DATABASE paperclip;
 CREATE DATABASE anythingllm;
 CREATE DATABASE librechat_rag;
+CREATE DATABASE litellm;
 
 -- ─── Workspace db extensions ─────────────────────────────
 \c workspace

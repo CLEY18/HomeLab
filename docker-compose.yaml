@@ -29,7 +29,7 @@ services:
         condition: service_healthy
     environment:
       POSTGRES_HOST: postgres
-      POSTGRES_DB: ${POSTGRES_DB} ${NPM_DB} ${NEXTCLOUD_DB} ${VAULTWARDEN_DB} ${PAPERCLIP_DB} ${ANYTHINGLLM_DB} ${LIBRECHAT_RAG_DB}
+      POSTGRES_DB: ${POSTGRES_DB} ${NPM_DB} ${NEXTCLOUD_DB} ${VAULTWARDEN_DB} ${PAPERCLIP_DB} ${ANYTHINGLLM_DB} ${LIBRECHAT_RAG_DB} ${LITELLM_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       SCHEDULE: "@daily"
@@ -268,6 +268,51 @@ services:
       driver: json-file
       options: { max-size: "1m" }
 
+  # ─── LiteLLM Proxy (shared LLM gateway) ────────────────
+  litellm:
+    image: ghcr.io/berriai/litellm:v1.112.2
+    restart: unless-stopped
+    profiles: ["ai"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      litellm-migrate:
+        condition: service_completed_successfully
+    command: ["--config", "/app/config.yaml"]
+    environment:
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}
+      LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}
+      STORE_MODEL_IN_DB: "True"
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${PASSWORD_URLENC}@postgres:5432/${LITELLM_DB}
+      REDIS_URL: redis://redis:6379/3
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      TZ: ${TZ:-Europe/Kyiv}
+    volumes:
+      - ./litellm/config.yaml:/app/config.yaml:ro
+    ports: ["8087:4000"]
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:4000/health/liveliness')\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    networks: [workspace]
+
+  litellm-migrate:
+    image: ghcr.io/berriai/litellm:v1.112.2
+    profiles: ["ai"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["migrations"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${PASSWORD_URLENC}@postgres:5432/${LITELLM_DB}
+      TZ: ${TZ:-Europe/Kyiv}
+    networks: [workspace]
+
   # ─── AnythingLLM (AI Chat) ─────────────────────────────
   anythingllm:
     image: mintplexlabs/anythingllm:latest
@@ -284,14 +329,12 @@ services:
       PGVECTOR_CONNECTION_STRING: postgresql://${POSTGRES_USER}:${PASSWORD_URLENC}@postgres:5432/${ANYTHINGLLM_DB}
       JWT_SECRET: ${ANYTHINGLLM_JWT_SECRET}
       AUTH_TOKEN: ${ANYTHINGLLM_AUTH_TOKEN}
-      LLM_PROVIDER: localai
-      LOCAL_AI_BASE_PATH: ${LLM_BASE_URL}
-      LOCAL_AI_API_KEY: ${LLM_API_KEY}
-      LOCAL_AI_MODEL_PREF: ${LLM_CHAT_MODEL}
-      EMBEDDING_ENGINE: localai
-      EMBEDDING_BASE_PATH: ${EMBEDDINGS_BASE_URL:-${LLM_BASE_URL}}
-      EMBEDDING_MODEL_PREF: ${EMBEDDINGS_MODEL}
-      LOCAL_AI_MODEL_TOKEN_LIMIT: ${LLM_MODEL_TOKEN_LIMIT}
+      LLM_PROVIDER: litellm
+      LITE_LLM_BASE_PATH: ${LITELLM_CLIENT_URL}
+      LITE_LLM_API_KEY: ${LITELLM_STACK_KEY}
+      LITE_LLM_MODEL_TOKEN_LIMIT: ${ANYTHINGLLM_MODEL_TOKEN_LIMIT}
+      EMBEDDING_ENGINE: litellm
+      EMBEDDING_MODEL_PREF: ${LITELLM_EMBEDDINGS_MODEL}
       AGENT_MAX_TOOL_CALLS: "100"
       DISABLE_TELEMETRY: "true"
       TZ: ${TZ:-Europe/Kyiv}
@@ -335,16 +378,16 @@ services:
       MEILI_HOST: http://meilisearch:7700
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
       MEILI_NO_ANALYTICS: "true"
-      LLM_BASE_URL: ${LLM_BASE_URL}
-      LLM_API_KEY: ${LLM_API_KEY}
+      LITELLM_CLIENT_URL: ${LITELLM_CLIENT_URL}
+      LITELLM_STACK_KEY: ${LITELLM_STACK_KEY}
       # consumed by the webSearch block in librechat.yaml (env substitution)
       SEARXNG_INSTANCE_URL: http://searxng:8080
       FIRECRAWL_API_URL: http://firecrawl:3002
       RAG_API_URL: http://rag_api:8000
-      RAG_OPENAI_BASEURL: ${EMBEDDINGS_BASE_URL:-${LLM_BASE_URL}}
-      RAG_OPENAI_API_KEY: ${EMBEDDINGS_API_KEY:-${LLM_API_KEY}}
+      RAG_OPENAI_BASEURL: ${LITELLM_CLIENT_URL}
+      RAG_OPENAI_API_KEY: ${LITELLM_STACK_KEY}
       EMBEDDINGS_PROVIDER: openai
-      EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL}
+      EMBEDDINGS_MODEL: ${LITELLM_EMBEDDINGS_MODEL}
       LIBRECHAT_TEMP_CREDENTIALS_PATH: /app/data/.env.temp
       TZ: ${TZ:-Europe/Kyiv}
     volumes:
@@ -385,10 +428,10 @@ services:
       RAG_HOST: "0.0.0.0"
       RAG_PORT: "8000"
       JWT_SECRET: ${LIBRECHAT_JWT_SECRET}
-      RAG_OPENAI_API_KEY: ${EMBEDDINGS_API_KEY:-${LLM_API_KEY}}
-      RAG_OPENAI_BASEURL: ${EMBEDDINGS_BASE_URL:-${LLM_BASE_URL}}
+      RAG_OPENAI_API_KEY: ${LITELLM_STACK_KEY}
+      RAG_OPENAI_BASEURL: ${LITELLM_CLIENT_URL}
       EMBEDDINGS_PROVIDER: openai
-      EMBEDDINGS_MODEL: ${EMBEDDINGS_MODEL}
+      EMBEDDINGS_MODEL: ${LITELLM_EMBEDDINGS_MODEL}
       TZ: ${TZ:-Europe/Kyiv}
     networks: [workspace]
 

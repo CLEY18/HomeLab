@@ -5,11 +5,9 @@ cache: true
 endpoints:
   custom:
     - name: "Local LLM"
-      apiKey: "${LLM_API_KEY}"
-      baseURL: "${LLM_BASE_URL}"
+      apiKey: "${LITELLM_STACK_KEY}"
+      baseURL: "${LITELLM_CLIENT_URL}"
       models:
-        # placeholder: schema requires a non-empty fallback list; the live
-        # list is fetched from the endpoint's /models and replaces this
         default: ["local-llm"]
         fetch: true
       titleConvo: true
