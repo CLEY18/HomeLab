@@ -383,6 +383,7 @@ services:
       # consumed by the webSearch block in librechat.yaml (env substitution)
       SEARXNG_INSTANCE_URL: http://searxng:8080
       FIRECRAWL_API_URL: http://firecrawl:3002
+      FIRECRAWL_API_KEY: not-needed
       RAG_API_URL: http://rag_api:8000
       RAG_OPENAI_BASEURL: ${LITELLM_CLIENT_URL}
       RAG_OPENAI_API_KEY: ${LITELLM_STACK_KEY}

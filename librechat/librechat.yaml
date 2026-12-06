@@ -19,6 +19,7 @@ webSearch:
   searxngInstanceUrl: "${SEARXNG_INSTANCE_URL}"
   scraperProvider: firecrawl
   firecrawlApiUrl: "${FIRECRAWL_API_URL}"
+  firecrawlApiKey: "${FIRECRAWL_API_KEY}"
   # Jina/Cohere rerankers need API keys - skip reranking entirely
   rerankerType: none
   # self-hosted providers are private destinations: the SSRF guard blocks
