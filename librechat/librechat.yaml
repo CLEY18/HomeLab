@@ -36,7 +36,9 @@ webSearch:
       - brave
       - startpage
       - qwant
-    language: "all"
+      - wikipedia
+      - stackoverflow
+    language: "en"
     timeout: 20000
 # Shared headless browser exposed over MCP (playwright-mcp service in compose).
 mcpServers:

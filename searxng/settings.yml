@@ -8,3 +8,20 @@ search:
   formats:
     - html
     - json
+  default_lang: "en"
+  languages:
+    - all
+    - en
+    - en-US
+    - uk
+
+engines:
+  - name: wikipedia
+    display_type: [infobox, list]
+    language: en
+    weight: 2.0
+  - name: stackoverflow
+    weight: 2.0
+  - name: qwant
+    language: en
+    weight: 0.5
