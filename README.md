@@ -29,6 +29,35 @@ sudo chown -R 999:999 ./data/db
 sudo chmod 700 ./data/db
 ```
 
+### Caddy
+
+LAN reverse proxy: serves the `*.home.arpa` hosts over HTTPS using its own 
+internal CA (the `.home.arpa` domain can never obtain publicly trusted certificates). 
+Host definitions live in `caddy/Caddyfile`; the service occupies ports 80/443.
+
+```bash
+mkdir -p ./docker/caddy
+docker compose up -d caddy
+```
+
+Add its root certificate to the trust store once per device, otherwise browsers will show a warning:
+
+```bash
+docker compose exec caddy cat /data/pki/authorities/local/root.crt > caddy-root.crt
+```
+
+- Windows: `certutil -addstore -f Root caddy-root.crt`
+- macOS: `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain caddy-root.crt`
+- Linux: `sudo cp caddy-root.crt /usr/local/share/ca-certificates/caddy.crt && sudo update-ca-certificates`
+- iOS/Android: install the certificate profile, then enable full trust for it
+
+After editing `caddy/Caddyfile`:
+
+```bash
+docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
+docker compose up -d --force-recreate caddy
+```
+
 ### Nextcloud
 
 #### Folder access
