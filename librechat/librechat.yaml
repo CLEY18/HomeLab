@@ -28,16 +28,13 @@ webSearch:
     - "searxng:8080"
     - "firecrawl:3002"
   searxngSearchOptions:
-    # engines missing from the instance settings are silently skipped
     engines:
       - duckduckgo
       - google
-      - bing
       - brave
-      - startpage
-      - qwant
+      - yahoo
+      - seznam
       - wikipedia
-      - stackoverflow
     language: "en"
     timeout: 20000
 # Shared headless browser exposed over MCP (playwright-mcp service in compose).

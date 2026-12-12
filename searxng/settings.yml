@@ -16,12 +16,28 @@ search:
     - uk
 
 engines:
+  - name: duckduckgo
+    disabled: false
+  - name: google
+    disabled: false
+  - name: brave
+    disabled: false
+  - name: yahoo
+    disabled: false
+  - name: seznam
+    disabled: false
+  # Bing answers with a result set unrelated to the query whenever no market
+  # parameter is sent, so it stays off on purpose:
+  # https://github.com/searxng/searxng/issues/6944
+  - name: bing
+    disabled: true
+  # Not reported by /config on this build: reactivated here, verify it shows up in
+  # /config after the restart before listing it in any client configuration.
   - name: wikipedia
+    inactive: false
     display_type: [infobox, list]
     language: en
     weight: 2.0
+  # q&a engines live in the "it" category, which chat clients never request
   - name: stackoverflow
     weight: 2.0
-  - name: qwant
-    language: en
-    weight: 0.5
