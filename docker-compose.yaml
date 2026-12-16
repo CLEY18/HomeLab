@@ -178,6 +178,10 @@ services:
       # from its X-Forwarded-* headers (172.16.0.0/12 = docker's default pool)
       APACHE_DISABLE_REWRITE_IP: "1"
       TRUSTED_PROXIES: 172.16.0.0/12
+      # pinned protocol: without it the desktop client aborts the browser login
+      # ("returned server URL does not start with HTTPS"), see
+      # https://github.com/nextcloud/desktop/issues/3707
+      OVERWRITEPROTOCOL: https
     volumes:
       - ${NEXTCLOUD_APP_PATH}:/var/www/html
       - ${NEXTCLOUD_DATA_PATH}:/var/www/html/data
